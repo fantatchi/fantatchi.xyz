@@ -27,7 +27,7 @@ cover:
 | 4 | Claude | 月ごとの振り返りに利用時間の目安 | 対象プランの記載なし | ★★ |
 | 5 | Claude Code | `/code-review` が上位フォルダの REVIEW.md にも従う | 開発者 | - |
 | 6 | Codex | MCP 接続の共有が既定に | 開発者 | - |
-| 7 | agy | 複数の手順を進める作業でチェックリストを表示 | 開発者 | - |
+| 7 | Antigravity CLI | 複数の手順を進める作業でチェックリストを表示 | 開発者 | - |
 
 ## Claude: Apple Watch から声で話しかけられる
 
@@ -108,9 +108,9 @@ Enterprise プランでは初期設定で無効になっており、Claude for I
 - **Codex 0.173.0**: MCP 接続を既定で共有するようになり、最初のリクエストに `initialize` を求める古いローカルサーバーにも対応しました（[changelog](https://github.com/openai/codex/releases/tag/rust-v0.173.0)）
 - **Codex 0.173.0**: 同期実行のコマンドフックと MCP ツールフックで `onFailure` を `block` にできます。`PreToolUse` のチェックが失敗するとツールは実行されません（[changelog](https://github.com/openai/codex/releases/tag/rust-v0.173.0)）
 - **Codex 0.173.0**: カスタムのステータスラインで、項目を左・中央・右に寄せたり、端末の幅いっぱいに広げたりできるようになりました（[changelog](https://github.com/openai/codex/releases/tag/rust-v0.173.0)）
-- **agy 1.5.16**（11 月 24 日公開）: 複数の手順を踏む作業の間、プロンプトの上に「N/M steps」と、最大 7 項目のチェックリストが出るようになりました。全部終わると自動で消えます（[changelog](https://antigravity.google/releases?tab=cli&version=1.5.16)）
-- **agy 1.5.16**: `~/.agents/skills` に置いたスキルも見つけるようになりました。ほかの AI ツールと共通の置き場に入れたスキルを、`/skills` やエージェントの作業から使えます（[changelog](https://antigravity.google/releases?tab=cli&version=1.5.16)）
-- **agy 1.5.16**: Auto モードで、Git などのバージョン管理下にあるファイルや、既存の行を書き換えない追記だけの変更なら、作業フォルダの外のファイルでも確認なしで作成・編集するようになりました。隠しパスや `.git`・`hooks.json` などは引き続き確認が出ます（[changelog](https://antigravity.google/releases?tab=cli&version=1.5.16)）
+- **Antigravity CLI 1.5.16**（11 月 24 日公開）: 複数の手順を踏む作業の間、プロンプトの上に「N/M steps」と、最大 7 項目のチェックリストが出るようになりました。全部終わると自動で消えます（[changelog](https://antigravity.google/releases?tab=cli&version=1.5.16)）
+- **Antigravity CLI 1.5.16**: `~/.agents/skills` に置いたスキルも見つけるようになりました。ほかの AI ツールと共通の置き場に入れたスキルを、`/skills` やエージェントの作業から使えます（[changelog](https://antigravity.google/releases?tab=cli&version=1.5.16)）
+- **Antigravity CLI 1.5.16**: Auto モードで、Git などのバージョン管理下にあるファイルや、既存の行を書き換えない追記だけの変更なら、作業フォルダの外のファイルでも確認なしで作成・編集するようになりました。隠しパスや `.git`・`hooks.json` などは引き続き確認が出ます（[changelog](https://antigravity.google/releases?tab=cli&version=1.5.16)）
 
 ## 今日は更新がなかったもの
 
@@ -122,4 +122,4 @@ Enterprise プランでは初期設定で無効になっており、Claude for I
 - **フック**: AI がツールを使う前後などに、決めておいた処理を自動で実行させる仕組み。
 - **auto-compact（自動要約）**: 会話が長くなったとき、古いやりとりを自動で要約して記憶の枠に収める機能。
 - **Mermaid**: 文字で書いた記述から図を描く記法。
-- **Auto モード**（agy）: 安全と判断した操作は確認なしで進め、危ない操作だけ確認を求める動かし方。
+- **Auto モード**（Antigravity CLI）: 安全と判断した操作は確認なしで進め、危ない操作だけ確認を求める動かし方。
