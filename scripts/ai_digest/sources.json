@@ -67,6 +67,35 @@
       "audience": "news",
       "kind": "rss",
       "url": "https://blog.google/technology/ai/rss/"
+    },
+    {
+      "id": "codex-changelog",
+      "name": "Codex",
+      "audience": "dev",
+      "kind": "rss",
+      "url": "https://learn.chatgpt.com/docs/changelog/rss.xml",
+      "exclude_url_patterns": ["#github-release-"]
+    },
+    {
+      "id": "claude-blog",
+      "name": "Claude",
+      "audience": "news",
+      "kind": "rss",
+      "url": "https://claude.com/resources/articles/rss.xml"
+    },
+    {
+      "id": "antigravity-blog",
+      "name": "Antigravity",
+      "audience": "news",
+      "kind": "rss",
+      "url": "https://antigravity.google/blog/rss.xml"
+    },
+    {
+      "id": "gemini-blog",
+      "name": "Gemini",
+      "audience": "news",
+      "kind": "rss",
+      "url": "https://blog.google/products-and-platforms/products/gemini/rss/"
     }
   ]
 }
