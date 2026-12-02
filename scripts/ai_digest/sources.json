@@ -45,6 +45,28 @@
       "audience": "general",
       "kind": "web",
       "url": "https://gemini.google/release-notes/"
+    },
+    {
+      "id": "anthropic-news",
+      "name": "Anthropic",
+      "audience": "news",
+      "kind": "web",
+      "url": "https://www.anthropic.com/news"
+    },
+    {
+      "id": "openai-news",
+      "name": "OpenAI",
+      "audience": "news",
+      "kind": "rss",
+      "url": "https://openai.com/news/rss.xml",
+      "exclude_url_patterns": ["/customer-stories/"]
+    },
+    {
+      "id": "google-ai-blog",
+      "name": "Google",
+      "audience": "news",
+      "kind": "rss",
+      "url": "https://blog.google/technology/ai/rss/"
     }
   ]
 }

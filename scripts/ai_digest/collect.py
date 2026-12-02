@@ -19,6 +19,8 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -139,11 +141,38 @@ def collect_antigravity_md(src, seen):
     return items, (sections[0][0] if sections else None)
 
 
+def collect_rss(src, seen):
+    """RSS の item のうち、seen の last_date より後（初回は既定のさかのぼり日数）のものを返す。
+    exclude_url_patterns に一致するリンク（顧客事例など）は除く。製品の発表かどうかの選別はエージェントが行う。"""
+    root = ET.fromstring(http_get(src["url"]))
+    since = seen.get("last_date") or (dt.date.today() - dt.timedelta(days=FIRST_RUN_LOOKBACK_DAYS + 1)).isoformat()
+    jst = dt.timezone(dt.timedelta(hours=9))
+    items, latest = [], None
+    for it in root.iter("item"):
+        link = (it.findtext("link") or "").strip()
+        if any(p in link for p in src.get("exclude_url_patterns", [])):
+            continue
+        date = parsedate_to_datetime(it.findtext("pubDate")).astimezone(jst).date().isoformat()
+        latest = max(latest or date, date)
+        if date <= since:
+            continue
+        desc = re.sub(r"<[^>]+>", " ", it.findtext("description") or "")
+        items.append({
+            "date": date,
+            "title": (it.findtext("title") or "").strip(),
+            "categories": [c.text for c in it.findall("category") if c.text],
+            "description": re.sub(r"\s+", " ", desc).strip()[:600],
+            "url": link,
+        })
+    return items, latest
+
+
 COLLECTORS = {
     "changelog_md": collect_changelog_md,
     "github_releases": collect_github_releases,
     "command_changelog": collect_command_changelog,
     "antigravity_md": collect_antigravity_md,
+    "rss": collect_rss,
 }
 
 
@@ -165,8 +194,8 @@ def collect():
         else:
             try:
                 items, latest = COLLECTORS[src["kind"]](src, seen)
-                entry.update(status="new" if items else "none", items=items, latest_version=latest,
-                             last_seen_version=seen.get("last_version"))
+                key = "latest_date" if src["kind"] == "rss" else "latest_version"
+                entry.update(status="new" if items else "none", items=items, **{key: latest})
             except (urllib.error.URLError, subprocess.SubprocessError, OSError, ValueError, KeyError) as e:
                 entry.update(status="error", error=f"{type(e).__name__}: {e}")
         result["sources"].append(entry)
@@ -181,6 +210,8 @@ def update_seen(collected_path, web_dates):
     for entry in collected["sources"]:
         if entry.get("status") in ("new", "none") and entry.get("latest_version"):
             seen_all.setdefault(entry["id"], {})["last_version"] = entry["latest_version"]
+        if entry.get("status") in ("new", "none") and entry.get("latest_date"):
+            seen_all.setdefault(entry["id"], {})["last_date"] = entry["latest_date"]
     for kv in web_dates:
         sid, _, date = kv.partition("=")
         dt.date.fromisoformat(date)  # 形式チェック

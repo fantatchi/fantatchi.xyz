@@ -1,6 +1,6 @@
 ---
 name: ai-digest
-description: Claude Code・Codex・Antigravity CLI の changelog と Claude・ChatGPT・Gemini のリリースノートから前回以降の更新を集め、AI の使い方への影響が大きい順に並べた日次ダイジェスト記事を fantatchi.xyz に書いて公開（または公開用 PR を作成）する。Muse の定期実行（毎日 6:00 JST）から無人で呼ばれる。「AI ダイジェストを作って」「今日の AI ニュースをまとめて」で使う。
+description: Claude Code・Codex・Antigravity CLI の changelog、Claude・ChatGPT・Gemini のリリースノート、Anthropic・OpenAI・Google のニュースから前回以降の更新を集め、AI の使い方への影響が大きい順に並べた日次ダイジェスト記事を fantatchi.xyz に書いて公開（または公開用 PR を作成）する。Muse の定期実行（毎日 6:00 JST）から無人で呼ばれる。「AI ダイジェストを作って」「今日の AI ニュースをまとめて」で使う。
 ---
 
 # AI アップデート日報
@@ -40,7 +40,8 @@ python3 scripts/ai_digest/collect.py > $W/collected.json
 
 - `status: new` の源は `items` に新しい版がある。`features` が新機能・変更の行、`fixed_count` は修正の件数（Codex は `body` に本文）
 - `status: error` の源は「取得できなかった情報源」に入れる
-- `status: fetch_with_agent` の源（Claude / ChatGPT / Gemini）は WebFetch で `url` を読み、**`newer_than` より後の日付**の項目だけを拾う。各項目について日付・見出し・原文 1〜2 文（そのまま）・リンク先 URL を控える。取得に失敗したら「取得できなかった情報源」へ
+- `kind: rss` の源（OpenAI・Google のニュース）は `items` に日付・題名・カテゴリ・要約・URL がある。本文が要る項目だけ WebFetch で記事を読む
+- `status: fetch_with_agent` の源（Claude / ChatGPT / Gemini のリリースノートと Anthropic のニュース）は WebFetch で `url` を読み、**`newer_than` より後の日付**の項目だけを拾う。各項目について日付・見出し・原文 1〜2 文（そのまま）・リンク先 URL を控える。取得に失敗したら「取得できなかった情報源」へ
 - web 源ごとに、拾った項目のうち最新の日付を控える（手順 7 で記録する。項目が無ければ記録しない）
 
 ### 3. 選別と並べ替え
@@ -56,6 +57,14 @@ python3 scripts/ai_digest/collect.py > $W/collected.json
 | 今すぐ使えるか: 正式提供 1 / ベータ・順次提供・予告 0 | 0–1 |
 
 開発者向けは、新機能と使い方が変わる変更だけを選ぶ（目安は 1 製品あたり 3 行まで）。修正（Fixed）は、使い方に影響するもの以外は書かない。Claude Code は 1 版で 100 行を超えることがあるので、読者が「試してみたい」と思えるものを優先する。
+
+**ニュース**（`audience: news`。Anthropic・OpenAI・Google）は、次のどれかに当たる記事だけを候補にする。迷ったら載せない。
+
+- 新しいモデルの発表・提供開始
+- 利用者が使える新製品・新機能の提供開始（提供時期が決まった予告を含む）
+- 料金・プラン・提供地域の変更
+
+研究・論文、方針や考え方の文章、提携・投資、顧客事例、イベント告知、採用は載せない。ニュースの源は「今日は更新がなかったもの」に挙げない（製品ではないため）。候補にした記事は、一般の利用者が使うものなら一般向け、開発者向けの API やツールなら開発者向けとして、同じ基準で点を付ける。リリースノートと同じ内容のニュースは 1 項目にまとめ、出典を両方書く。
 
 **一般向け・開発者向けとも 0 件**なら記事は作らない。手順 7 の記録だけ行い、`done`（summary: 更新なし）で終える。
 
@@ -121,7 +130,7 @@ python3 scripts/ai_digest/collect.py --update-seen $W/collected.json --web claud
 git add data/ai-digest/seen.json && git commit -m "AI ダイジェストの取得記録を $D 分に更新" && git push
 ```
 
-`--web` は手順 2 で項目を拾えた源だけ付ける。
+`--web` は web 源（claude / chatgpt / gemini / anthropic-news）のうち、手順 2 で項目を拾えた源だけ付ける。載せなかった項目も「拾えた」に含める（翌日に同じ記事を読み直さないため）。RSS 源の記録は `--update-seen` が自動で更新する。
 
 ## 終わり方
 
