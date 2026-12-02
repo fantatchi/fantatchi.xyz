@@ -24,10 +24,12 @@ cover:
 | 1 | Claude | Apple Watch から声で会話 | 全プラン（Apple Watch の利用者） | ★★ |
 | 2 | ChatGPT | 映画と上映時間を検索 | 米国の Free・Go・Plus と未ログインの利用者 | ★★ |
 | 3 | ChatGPT | ギフトカードを ChatGPT 内で購入 | 米国の Web 版・デスクトップ版の利用者 | ★★ |
-| 4 | Claude | 月ごとの振り返りに利用時間の目安 | 対象プランの記載なし | ★★ |
-| 5 | Claude Code | `/code-review` が上位フォルダの REVIEW.md にも従う | 開発者 | - |
-| 6 | Codex | MCP 接続の共有が既定に | 開発者 | - |
-| 7 | Antigravity CLI | 複数の手順を進める作業でチェックリストを表示 | 開発者 | - |
+| 4 | ChatGPT | コンサートやスポーツなどのライブイベントを検索 | 米国の無料・有料の利用者（Team・Business・Enterprise を除く） | ★★ |
+| 5 | Claude | 月ごとの振り返りに利用時間の目安 | 対象プランの記載なし | ★★ |
+| 6 | Claude | 新しいプロジェクト機能がベータに | Team・Enterprise プラン | ★ |
+| 7 | Claude Code | `/code-review` が上位フォルダの REVIEW.md にも従う | 開発者 | - |
+| 8 | Codex | MCP 接続の共有が既定に | 開発者 | - |
+| 9 | Antigravity CLI | 複数の手順を進める作業でチェックリストを表示 | 開発者 | - |
 
 ## Claude: Apple Watch から声で話しかけられる
 
@@ -98,7 +100,9 @@ Enterprise プランでは初期設定で無効になっており、Claude for I
 
 ## その他の一般向けの更新
 
+- **ChatGPT**（11 月 30 日公開）: コンサート、スポーツ、お笑い、演劇などのライブイベントを、都市や会場で探せるようになります。チケットは提供元のサイトへのリンクから開く形で、ChatGPT が予約するわけではありません。米国の無料・有料の利用者に順次提供中で、Team・Business・Enterprise は対象外です（[公式](https://help.openai.com/en/articles/6825453-chatgpt-release-notes)）。
 - **Claude**: 設定の Reflect ページにある月ごとの振り返り（monthly recap）に、Claude を使った時間の目安が出るようになりました。2026 年 11 月 22 日以降の日が対象です（[公式](https://support.claude.com/en/articles/15672559-see-your-monthly-recap)）。
+- **Claude**（11 月 30 日公開）: 新しい形のプロジェクトが Team・Enterprise プランでベータとして使えるようになりました。オーナーが組織の設定で有効にします。Team では対象の組織で 12 月 9 日から既定で有効になり（オーナーが「Keep disabled」を選んだ場合を除く）、既存のプロジェクトは「classic projects」という名前でこれまでどおり使えます。料金は変わらないと書かれています（[公式](https://support.claude.com/en/articles/12138966-release-notes)、[発表](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise)）。
 
 ## 開発者向けのまとめ
 
