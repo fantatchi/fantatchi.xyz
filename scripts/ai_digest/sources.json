@@ -1,0 +1,48 @@
+{
+  "sources": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "audience": "dev",
+      "kind": "changelog_md",
+      "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md",
+      "link": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "audience": "dev",
+      "kind": "github_releases",
+      "repo": "openai/codex",
+      "tag_prefix": "rust-v"
+    },
+    {
+      "id": "agy",
+      "name": "agy（Antigravity CLI）",
+      "audience": "dev",
+      "kind": "command_changelog",
+      "command": ["agy", "changelog"]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "audience": "general",
+      "kind": "web",
+      "url": "https://support.claude.com/en/articles/12138966-release-notes"
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "audience": "general",
+      "kind": "web",
+      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "audience": "general",
+      "kind": "web",
+      "url": "https://gemini.google/release-notes/"
+    }
+  ]
+}

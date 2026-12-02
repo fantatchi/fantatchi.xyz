@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""AI ダイジェストの情報源から、前回より後の更新を集める。
+
+使い方:
+  python3 scripts/ai_digest/collect.py                 # 差分を JSON で標準出力へ
+  python3 scripts/ai_digest/collect.py --update-seen collected.json [--web claude=2026-12-01 ...]
+      # 記事にした分を data/ai-digest/seen.json へ記録する
+
+機械で取れる源（changelog_md / github_releases / command_changelog）は本文まで取る。
+web 源はページの構造が変わりやすいので取得はエージェント（WebFetch）に任せ、
+ここでは URL と前回記録した日付（この日付より後が新規）だけを渡す。
+seen.json は --update-seen を呼ぶまで変えない（途中で失敗しても取りこぼさないため）。
+"""
+import argparse
+import datetime as dt
+import json
+import re
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parent.parent
+SOURCES = HERE / "sources.json"
+SEEN = REPO_ROOT / "data" / "ai-digest" / "seen.json"
+UA = "fantatchi-xyz-ai-digest/1.0"
+TIMEOUT = 30
+# seen.json に記録が無い web 源は、この日数だけさかのぼって新規とみなす
+FIRST_RUN_LOOKBACK_DAYS = 1
+
+
+def vtuple(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v))
+
+
+def http_get(url, accept=None):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    if accept:
+        req.add_header("Accept", accept)
+    with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
+        return res.read().decode("utf-8")
+
+
+def newer_versions(sections, last):
+    """sections: [(version, body)] 新しい順。last より新しいものを返す。
+    last が無い初回は最新の 1 件だけ返す（過去分をまとめて出さないため）。"""
+    if not sections:
+        return []
+    if not last:
+        return sections[:1]
+    return [s for s in sections if vtuple(s[0]) > vtuple(last)]
+
+
+def parse_changelog_md(text):
+    sections = []
+    for m in re.finditer(r"^## +v?(\d+(?:\.\d+)+)\s*\n(.*?)(?=^## |\Z)", text, re.M | re.S):
+        sections.append((m.group(1), m.group(2).strip()))
+    return sections
+
+
+def parse_command_changelog(text):
+    # agy changelog の形式: "1.5.21:" の行のあとに "· 項目" が続く
+    sections = []
+    for m in re.finditer(r"^(\d+(?:\.\d+)+):\s*\n(.*?)(?=^\d+(?:\.\d+)+:\s*$|\Z)", text, re.M | re.S):
+        sections.append((m.group(1), m.group(2).strip()))
+    return sections
+
+
+def split_fixes(body):
+    """箇条書きを新機能・変更と修正（Fixed で始まる行）に分ける。修正は件数だけ渡す。"""
+    features, fixed = [], 0
+    for line in body.splitlines():
+        m = re.match(r"^\s*[-*·]\s+(.*)", line)
+        if not m:
+            continue
+        if re.match(r"(?:\w+:\s*)?Fixed\b", m.group(1)):
+            fixed += 1
+        else:
+            features.append(m.group(1))
+    return {"features": features, "fixed_count": fixed}
+
+
+def collect_changelog_md(src, seen):
+    sections = parse_changelog_md(http_get(src["url"]))
+    items = [{"version": v, **split_fixes(b), "url": src["link"]} for v, b in newer_versions(sections, seen.get("last_version"))]
+    return items, (sections[0][0] if sections else None)
+
+
+def collect_github_releases(src, seen):
+    url = f"https://api.github.com/repos/{src['repo']}/releases?per_page=30"
+    rels = json.loads(http_get(url, accept="application/vnd.github+json"))
+    rels = [r for r in rels if not r.get("prerelease") and not r.get("draft")]
+    prefix = src.get("tag_prefix", "")
+    sections = []
+    for r in rels:
+        tag = r["tag_name"]
+        ver = tag[len(prefix):] if tag.startswith(prefix) else tag
+        sections.append((ver, r))
+    sections.sort(key=lambda s: vtuple(s[0]), reverse=True)
+    items = [
+        {"version": v, "date": r["published_at"][:10], "body": (r.get("body") or "").strip(), "url": r["html_url"]}
+        for v, r in newer_versions(sections, seen.get("last_version"))
+    ]
+    return items, (sections[0][0] if sections else None)
+
+
+def collect_command_changelog(src, seen):
+    out = subprocess.run(src["command"], capture_output=True, text=True, timeout=120, check=True).stdout
+    sections = parse_command_changelog(out)
+    items = [{"version": v, **split_fixes(b), "url": None} for v, b in newer_versions(sections, seen.get("last_version"))]
+    return items, (sections[0][0] if sections else None)
+
+
+COLLECTORS = {
+    "changelog_md": collect_changelog_md,
+    "github_releases": collect_github_releases,
+    "command_changelog": collect_command_changelog,
+}
+
+
+def load_json(path, default):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def collect():
+    sources = load_json(SOURCES, {})["sources"]
+    seen_all = load_json(SEEN, {})
+    today = dt.date.today()
+    result = {"generated_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"), "sources": []}
+    for src in sources:
+        seen = seen_all.get(src["id"], {})
+        entry = {"id": src["id"], "name": src["name"], "audience": src["audience"], "kind": src["kind"]}
+        if src["kind"] == "web":
+            since = seen.get("last_date") or (today - dt.timedelta(days=FIRST_RUN_LOOKBACK_DAYS + 1)).isoformat()
+            entry.update(status="fetch_with_agent", url=src["url"], newer_than=since)
+        else:
+            try:
+                items, latest = COLLECTORS[src["kind"]](src, seen)
+                entry.update(status="new" if items else "none", items=items, latest_version=latest,
+                             last_seen_version=seen.get("last_version"))
+            except (urllib.error.URLError, subprocess.SubprocessError, OSError, ValueError, KeyError) as e:
+                entry.update(status="error", error=f"{type(e).__name__}: {e}")
+        result["sources"].append(entry)
+    return result
+
+
+def update_seen(collected_path, web_dates):
+    collected = load_json(Path(collected_path), None)
+    if collected is None:
+        sys.exit(f"{collected_path} が見つかりません")
+    seen_all = load_json(SEEN, {})
+    for entry in collected["sources"]:
+        if entry.get("status") in ("new", "none") and entry.get("latest_version"):
+            seen_all.setdefault(entry["id"], {})["last_version"] = entry["latest_version"]
+    for kv in web_dates:
+        sid, _, date = kv.partition("=")
+        dt.date.fromisoformat(date)  # 形式チェック
+        seen_all.setdefault(sid, {})["last_date"] = date
+    SEEN.parent.mkdir(parents=True, exist_ok=True)
+    SEEN.write_text(json.dumps(seen_all, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(seen_all, ensure_ascii=False, indent=2))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--update-seen", metavar="COLLECTED_JSON")
+    ap.add_argument("--web", action="append", default=[], metavar="ID=YYYY-MM-DD",
+                    help="web 源で記事にした最新の日付（--update-seen と併用）")
+    args = ap.parse_args()
+    if args.update_seen:
+        update_seen(args.update_seen, args.web)
+    else:
+        json.dump(collect(), sys.stdout, ensure_ascii=False, indent=2)
+        print()
+
+
+if __name__ == "__main__":
+    main()
