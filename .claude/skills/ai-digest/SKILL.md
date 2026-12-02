@@ -105,9 +105,11 @@ git switch -c digest/$D
 git add content/posts/$D-ai-digest && git commit -m "AI アップデート日報 $D を追加"
 git push -u origin digest/$D
 GH_TOKEN="$(gh auth token --user fantatchi)" gh pr create --base main --head digest/$D \
-  --title "AI アップデート日報 $D" --body "<今日の 3 行と、取得できなかった情報源>"
+  --title "AI アップデート日報 $D" --body "<記事のプレビュー URL、今日の 3 行、取得できなかった情報源>"
 git switch main
 ```
+
+記事のプレビュー URL は `https://digest-$D.fantatchi-xyz.pages.dev/posts/$D-ai-digest/`（Cloudflare Pages のブランチ別 URL。記事はトップ一覧に出ないので、PR 本文と最終 JSON の summary には必ずこの直リンクを書く）。
 
 **auto モード**: main で記事を commit して push する。この操作はユーザーが 2026-12-02 にこのタスクに限って承認済み（外部公開の確認は不要）。
 
@@ -125,7 +127,7 @@ git add data/ai-digest/seen.json && git commit -m "AI ダイジェストの取�
 最後の出力は次の JSON 1 行にする（Muse が読む）:
 
 ```
-{"status": "done|blocked|failed", "summary": "<PR の URL または公開した記事の URL。更新なし・作成済みならその旨。取得できなかった源>", "verification": "実行で確認済み", "next": "<approval なら「PR を確認してマージ」>"}
+{"status": "done|blocked|failed", "summary": "<PR の URL と記事のプレビュー URL、または公開した記事の URL。更新なし・作成済みならその旨。取得できなかった源>", "verification": "実行で確認済み", "next": "<approval なら「PR を確認してマージ」>"}
 ```
 
 このタスクでは context-load / context-save / session-save は呼ばない（毎日の日報で作業ログと context.md を埋めないため）。状態は `data/ai-digest/` にだけ置く。
