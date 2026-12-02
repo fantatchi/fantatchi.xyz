@@ -47,6 +47,11 @@ capitalizeListTitles = false
 
 [menu]
   [[menu.main]]
+    name = "AI 日報"
+    url  = "/tags/ai-digest/"
+    weight = 5
+
+  [[menu.main]]
     name = "カテゴリ"
     url  = "/categories/"
     weight = 10
