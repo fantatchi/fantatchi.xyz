@@ -1,6 +1,6 @@
 ---
 name: ai-digest
-description: Claude Code・Codex・agy の changelog と Claude・ChatGPT・Gemini のリリースノートから前回以降の更新を集め、AI の使い方への影響が大きい順に並べた日次ダイジェスト記事を fantatchi.xyz に書いて公開（または公開用 PR を作成）する。Muse の定期実行（毎日 6:00 JST）から無人で呼ばれる。「AI ダイジェストを作って」「今日の AI ニュースをまとめて」で使う。
+description: Claude Code・Codex・Antigravity CLI の changelog と Claude・ChatGPT・Gemini のリリースノートから前回以降の更新を集め、AI の使い方への影響が大きい順に並べた日次ダイジェスト記事を fantatchi.xyz に書いて公開（または公開用 PR を作成）する。Muse の定期実行（毎日 6:00 JST）から無人で呼ばれる。「AI ダイジェストを作って」「今日の AI ニュースをまとめて」で使う。
 ---
 
 # AI アップデート日報
@@ -15,6 +15,7 @@ description: Claude Code・Codex・agy の changelog と Claude・ChatGPT・Gemi
 - 取得できなかった情報源は、記事の「取得できなかった情報源」に理由つきで書く。黙って省かない
 - 文体は説明調の通常の文体（エッセイ調にしない）。Claude Code の用語は公式ドキュメント日本語版の表記（CLAUDE.md・スキル・フック・プラグイン など）
 - 専門用語は初出で 1 行の言い換えを添え、末尾の「用語メモ」にも入れる
+- 製品はサービス名で書く（Claude Code・Codex・Antigravity CLI など）。`agy` のようなコマンド名を製品名として使わない（`sources.json` の `name` が記事での表記）
 
 ## 手順
 
@@ -44,7 +45,7 @@ python3 scripts/ai_digest/collect.py > $W/collected.json
 
 ### 3. 選別と並べ替え
 
-**一般向け**（Claude / ChatGPT / Gemini のアプリ）と**開発者向け**（Claude Code / Codex / agy）を分ける。同じ基準で並べると開発者向けの細かい変更が上位を占めるため。
+**一般向け**（Claude / ChatGPT / Gemini のアプリ）と**開発者向け**（Claude Code / Codex / Antigravity CLI）を分ける。同じ基準で並べると開発者向けの細かい変更が上位を占めるため。
 
 一般向けの各項目に点を付け、合計の高い順に並べる:
 

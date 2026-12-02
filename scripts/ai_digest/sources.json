@@ -18,7 +18,7 @@
     },
     {
       "id": "agy",
-      "name": "agy（Antigravity CLI）",
+      "name": "Antigravity CLI",
       "audience": "dev",
       "kind": "antigravity_md",
       "url": "https://antigravity.google/docs/changelog.md",
