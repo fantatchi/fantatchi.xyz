@@ -113,10 +113,37 @@ def collect_command_changelog(src, seen):
     return items, (sections[0][0] if sections else None)
 
 
+def collect_antigravity_md(src, seen):
+    """Antigravity 公式 changelog.md の指定節（例: ## Antigravity CLI）を版ごとに分ける。
+    版の見出しは ### [v1.5.16](/releases?tab=cli&version=1.5.16 ...)、続いて日付・題名・要約・箇条書き。"""
+    text = http_get(src["url"])
+    m = re.search(rf"^## {re.escape(src['section'])}\s*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not m:
+        raise ValueError(f"節 {src['section']} が見つからない")
+    sections = []
+    for v in re.finditer(r"^### \[v(\d+(?:\.\d+)+)\]\(([^ )]+)[^)]*\)\s*\n(.*?)(?=^### \[v|\Z)", m.group(1), re.M | re.S):
+        sections.append((v.group(1), (v.group(2), v.group(3))))
+    items = []
+    for ver, (path, body) in newer_versions(sections, seen.get("last_version")):
+        date = re.search(r"^([A-Z][a-z]+ \d{1,2}, \d{4})\s*$", body, re.M)
+        title = re.search(r"^### (.+)$", body, re.M)
+        summary = re.search(r"^(?![#*\-\s]|Latest|[A-Z][a-z]+ \d{1,2}, \d{4})(.+)$", body, re.M)
+        items.append({
+            "version": ver,
+            "date": dt.datetime.strptime(date.group(1), "%B %d, %Y").date().isoformat() if date else None,
+            "title": title.group(1).strip() if title else None,
+            "summary": summary.group(1).strip() if summary else None,
+            **split_fixes(body),
+            "url": src["base"] + path,
+        })
+    return items, (sections[0][0] if sections else None)
+
+
 COLLECTORS = {
     "changelog_md": collect_changelog_md,
     "github_releases": collect_github_releases,
     "command_changelog": collect_command_changelog,
+    "antigravity_md": collect_antigravity_md,
 }
 
 
