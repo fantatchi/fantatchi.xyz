@@ -1,6 +1,6 @@
 {
   "claude-code": {
-    "last_version": "2.1.334"
+    "last_version": "2.1.336"
   },
   "codex": {
     "last_version": "0.173.0"
@@ -9,9 +9,27 @@
     "last_version": "1.5.16"
   },
   "claude": {
-    "last_date": "2026-12-01"
+    "last_date": "2026-12-02"
   },
   "chatgpt": {
-    "last_date": "2026-12-01"
+    "last_date": "2026-12-02"
+  },
+  "openai-news": {
+    "last_date": "2026-12-03"
+  },
+  "google-ai-blog": {
+    "last_date": "2026-12-04"
+  },
+  "codex-changelog": {
+    "last_date": "2026-12-02"
+  },
+  "claude-blog": {
+    "last_date": "2026-12-02"
+  },
+  "antigravity-blog": {
+    "last_date": "2026-11-25"
+  },
+  "gemini-blog": {
+    "last_date": "2026-12-03"
   }
 }
