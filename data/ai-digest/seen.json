@@ -12,7 +12,7 @@
     "last_date": "2026-12-04"
   },
   "chatgpt": {
-    "last_date": "2026-12-03"
+    "last_date": "2026-12-04"
   },
   "openai-news": {
     "last_date": "2026-12-05"
@@ -31,5 +31,8 @@
   },
   "gemini-blog": {
     "last_date": "2026-12-04"
+  },
+  "anthropic-news": {
+    "last_date": "2026-12-05"
   }
 }
