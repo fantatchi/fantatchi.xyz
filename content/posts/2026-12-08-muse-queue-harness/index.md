@@ -4,6 +4,7 @@ date: 2026-12-08
 draft: false
 tags: ["muse", "claude-code", "codex", "systemd", "wsl"]
 categories: ["devtools"]
+qiita_id: "a0495210917027693220"
 ---
 
 私はスマホから話しかけるパーソナル AI エージェントを 1 つ窓口にして、自宅 PC のコーディングエージェントを呼び分けている。使っているのは Claude Code・Codex・Antigravity の 3 つだ。3 つは開発元も得意なことも違う。それでも作業の状態を同じ場所に書き残すので、あるエージェントが始めた作業を、別のエージェントが続きから引き取れる。記事なら Claude Code が書き、Antigravity がレビューし、Codex が出典を確かめる。その間、私はエージェントが替わるたびに経緯を説明し直していない。
