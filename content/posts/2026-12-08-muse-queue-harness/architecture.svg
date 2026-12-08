@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 840" width="760" height="840" role="img" aria-labelledby="t d">
+  <title id="t">全体の構成図</title>
+  <desc id="d">私がスマホから指示を出すと、クラウドのパーソナル AI エージェント Muse が自宅 PC のジョブキューに依頼を投げる。キューは順番が来た依頼を muse-run に渡し、muse-run が tmux の中で Claude Code・Codex・Antigravity のどれかを起動する。3 つのエージェントはプロジェクトの .claude/ にある同じメモを読み書きするので、作業を引き継げる。結果はキューが results に書き出し、Muse がそれを読む。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif; fill: #1f2937; }
+    .main { font-size: 19px; font-weight: bold; }
+    .sub { font-size: 15px; }
+    .label { font-size: 15px; fill: #374151; }
+    .mono { font-family: "Consolas", "Menlo", monospace; font-size: 15px; }
+    .box { stroke: #374151; stroke-width: 2; }
+    .line { stroke: #374151; stroke-width: 2; fill: none; }
+  </style>
+
+  <!-- 背景 -->
+  <rect x="0" y="0" width="760" height="840" rx="12" fill="#ffffff"/>
+
+  <!-- 私 -->
+  <rect class="box" x="230" y="20" width="300" height="56" rx="10" fill="#fef3c7"/>
+  <text class="main" x="380" y="55" text-anchor="middle">私（スマホ）</text>
+
+  <line class="line" x1="380" y1="76" x2="380" y2="132" marker-end="url(#arrow)"/>
+  <text class="label" x="396" y="110">一言で指示</text>
+
+  <!-- Muse -->
+  <rect class="box" x="130" y="136" width="500" height="80" rx="10" fill="#e0e7ff"/>
+  <text class="main" x="380" y="170" text-anchor="middle">Muse：パーソナル AI エージェント（クラウド）</text>
+  <text class="sub" x="380" y="198" text-anchor="middle">自分では作業せず、エージェントに取り次ぐ</text>
+
+  <!-- Muse と キュー の往復 -->
+  <line class="line" x1="320" y1="216" x2="320" y2="326" marker-end="url(#arrow)"/>
+  <text class="label" x="308" y="256" text-anchor="end">依頼を投げる</text>
+  <line class="line" x1="440" y1="330" x2="440" y2="220" marker-end="url(#arrow)"/>
+  <text class="label" x="456" y="256">結果ファイルを読む</text>
+
+  <!-- 自宅 PC -->
+  <rect class="box" x="30" y="276" width="700" height="544" rx="14" fill="#f3f4f6" stroke-dasharray="8 5"/>
+  <text class="main" x="56" y="306">自宅 PC</text>
+
+  <!-- ジョブキュー -->
+  <rect class="box" x="180" y="330" width="400" height="100" rx="10" fill="#fff7ed"/>
+  <text class="main" x="380" y="362" text-anchor="middle">ジョブキュー（今回追加）</text>
+  <text class="sub" x="380" y="390" text-anchor="middle">受け付け・順番決め・結果のまとめ</text>
+  <text class="mono" x="380" y="414" text-anchor="middle">results/&lt;id&gt;.json</text>
+
+  <line class="line" x1="380" y1="430" x2="380" y2="466" marker-end="url(#arrow)"/>
+  <text class="label" x="396" y="454">順番が来たら</text>
+
+  <!-- muse-run -->
+  <rect class="box" x="230" y="470" width="300" height="52" rx="10" fill="#ffffff"/>
+  <text class="sub" x="380" y="502" text-anchor="middle">muse-run が tmux の中で起動</text>
+
+  <path class="line" d="M380,522 V540 M165,540 H595"/>
+  <line class="line" x1="165" y1="540" x2="165" y2="558" marker-end="url(#arrow)"/>
+  <line class="line" x1="380" y1="540" x2="380" y2="558" marker-end="url(#arrow)"/>
+  <line class="line" x1="595" y1="540" x2="595" y2="558" marker-end="url(#arrow)"/>
+  <text class="label" x="546" y="502">作業に合わせて選ぶ</text>
+
+  <!-- コーディングエージェント -->
+  <rect class="box" x="70" y="562" width="190" height="60" rx="10" fill="#dcfce7"/>
+  <text class="main" x="165" y="598" text-anchor="middle">Claude Code</text>
+  <rect class="box" x="285" y="562" width="190" height="60" rx="10" fill="#dcfce7"/>
+  <text class="main" x="380" y="598" text-anchor="middle">Codex</text>
+  <rect class="box" x="500" y="562" width="190" height="60" rx="10" fill="#dcfce7"/>
+  <text class="main" x="595" y="598" text-anchor="middle">Antigravity</text>
+
+  <path class="line" d="M165,622 V644 M380,622 V644 M595,622 V644 M165,644 H595"/>
+  <line class="line" x1="380" y1="644" x2="380" y2="672" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text class="label" x="396" y="664">同じメモを読み書き（作業を引き継げる）</text>
+
+  <!-- プロジェクト -->
+  <rect class="box" x="110" y="676" width="540" height="124" rx="10" fill="#ffffff"/>
+  <text class="main" x="380" y="708" text-anchor="middle">プロジェクト</text>
+  <rect class="box" x="150" y="724" width="460" height="60" rx="8" fill="#fce7f3"/>
+  <text class="sub" x="380" y="748" text-anchor="middle"><tspan class="mono">.claude/</tspan>（3 つのエージェント共通の作業メモ）</text>
+  <text class="mono" x="380" y="772" text-anchor="middle">context.md / tasks.md / handoff.md</text>
+</svg>
