@@ -1,5 +1,5 @@
 ---
-title: "スマホの AI エージェントから Claude Code・Codex・Antigravity を呼び分け、作業を引き継がせる - 自宅 PC にジョブキューを置いた話"
+title: "Claude Code が書き、Antigravity がレビューし、Codex が裏をとる - スマホの一言で 3 つのコーディングエージェントに作業をリレーさせる"
 date: 2026-12-08
 draft: false
 tags: ["muse", "claude-code", "codex", "systemd", "wsl"]
