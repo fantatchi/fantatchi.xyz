@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 840" width="760" height="840" role="img" aria-labelledby="t d">
   <title id="t">全体の構成図</title>
-  <desc id="d">私がスマホから指示を出すと、クラウドのパーソナル AI エージェント Muse が自宅 PC のジョブキューに依頼を投げる。キューは順番が来た依頼を muse-run に渡し、muse-run が tmux の中で Claude Code・Codex・Antigravity のどれかを起動する。3 つのエージェントはプロジェクトの .claude/ にある同じメモを読み書きするので、作業を引き継げる。結果はキューが results に書き出し、Muse がそれを読む。</desc>
+  <desc id="d">私がスマホから指示を出すと、クラウドのパーソナル AI エージェント Muse が自宅 PC のジョブキューに依頼を投げる。キューは順番が来た依頼を起動スクリプトに渡し、起動スクリプトが tmux の中で Claude Code・Codex・Antigravity のどれかを起動する。3 つのエージェントはプロジェクトの .claude/ にある同じメモを読み書きするので、作業を引き継げる。結果はキューが results に書き出し、Muse がそれを読む。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
@@ -52,7 +52,7 @@
 
   <!-- muse-run -->
   <rect class="box" x="230" y="470" width="300" height="52" rx="10" fill="#ffffff"/>
-  <text class="sub" x="380" y="502" text-anchor="middle">muse-run が tmux の中で起動</text>
+  <text class="sub" x="380" y="502" text-anchor="middle">起動スクリプトが tmux の中で起動</text>
 
   <path class="line" d="M380,522 V540 M165,540 H595"/>
   <line class="line" x1="165" y1="540" x2="165" y2="558" marker-end="url(#arrow)"/>
