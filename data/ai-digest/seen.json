@@ -1,27 +1,27 @@
 {
   "claude-code": {
-    "last_version": "2.1.346"
+    "last_version": "2.1.347"
   },
   "codex": {
     "last_version": "0.177.4"
   },
   "agy": {
-    "last_version": "1.5.16"
+    "last_version": "1.5.30"
   },
   "claude": {
-    "last_date": "2026-12-11"
+    "last_date": "2026-12-14"
   },
   "chatgpt": {
-    "last_date": "2026-12-11"
+    "last_date": "2026-12-14"
   },
   "openai-news": {
-    "last_date": "2026-12-12"
+    "last_date": "2026-12-15"
   },
   "google-ai-blog": {
     "last_date": "2026-12-11"
   },
   "codex-changelog": {
-    "last_date": "2026-12-10"
+    "last_date": "2026-12-14"
   },
   "claude-blog": {
     "last_date": "2026-12-12"
@@ -30,9 +30,12 @@
     "last_date": "2026-12-09"
   },
   "gemini-blog": {
-    "last_date": "2026-12-12"
+    "last_date": "2026-12-15"
   },
   "anthropic-news": {
     "last_date": "2026-12-10"
+  },
+  "gemini": {
+    "last_date": "2026-12-14"
   }
 }
