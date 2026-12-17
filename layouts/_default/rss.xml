@@ -38,8 +38,8 @@
 {{- else }}
 {{- $pages = $pctx.Pages }}
 {{- end }}
-{{- /* fantatchi.xyz: メイン RSS（/index.xml）はトップの記事一覧・アーカイブと同じく hiddenInHomeList の記事（AI 日報・セキュリティ日報）を外す。日報はタグ別 RSS（/tags/ai-digest/index.xml・/tags/frontend-security/index.xml）で購読できる。件数の上限より先に外す */}}
-{{- if .IsHome }}
+{{- /* fantatchi.xyz: メイン RSS（/index.xml）と posts セクションの RSS（/posts/index.xml）は、トップの記事一覧・アーカイブと同じく hiddenInHomeList の記事（AI 日報・セキュリティ日報）を外す。日報はタグ別 RSS（/tags/ai-digest/index.xml・/tags/frontend-security/index.xml）で購読できる。件数の上限より先に外す */}}
+{{- if or .IsHome (and .IsSection (eq .Section "posts")) }}
 {{- $pages = where $pages "Params.hiddenInHomeList" "!=" "true" }}
 {{- end }}
 {{- $limit := site.Config.Services.RSS.Limit }}
