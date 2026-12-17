@@ -30,7 +30,9 @@
       "area": "react",
       "kind": "rss",
       "url": "https://nextjs.org/feed.xml",
-      "title_patterns": ["(?i)security|vulnerab|CVE-"]
+      "title_patterns": [
+        "(?i)security|vulnerab|CVE-"
+      ]
     },
     {
       "id": "react-blog",
@@ -38,7 +40,9 @@
       "area": "react",
       "kind": "rss",
       "url": "https://react.dev/rss.xml",
-      "title_patterns": ["(?i)security|vulnerab|CVE-"]
+      "title_patterns": [
+        "(?i)security|vulnerab|CVE-"
+      ]
     },
     {
       "id": "chrome-releases",
@@ -46,7 +50,9 @@
       "area": "browser",
       "kind": "atom",
       "url": "https://chromereleases.googleblog.com/feeds/posts/default",
-      "title_patterns": ["^Stable Channel Update for Desktop"]
+      "title_patterns": [
+        "^Stable Channel Update for Desktop"
+      ]
     },
     {
       "id": "firefox",
@@ -61,6 +67,217 @@
       "area": "browser",
       "kind": "web",
       "url": "https://support.apple.com/en-us/100100"
+    },
+    {
+      "id": "kev",
+      "name": "CISA KEV（悪用が確認された脆弱性の一覧）",
+      "area": "platform",
+      "kind": "kev",
+      "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+      "products": [
+        {
+          "label": "Linux kernel",
+          "vendor": "^Linux$",
+          "product": "^Kernel$"
+        },
+        {
+          "label": "PHP",
+          "vendor": "^PHP( Group)?$",
+          "product": "^(PHP|FastCGI Process Manager)"
+        },
+        {
+          "label": "Python",
+          "vendor": "^Python",
+          "product": "^(C?Python)"
+        },
+        {
+          "label": "Java / JDK",
+          "vendor": "^Oracle$",
+          "product": "^Java|JDK|OpenJDK"
+        },
+        {
+          "label": "Go",
+          "vendor": "^(Go|Golang|Google)$",
+          "product": "^Go( |$)"
+        },
+        {
+          "label": "Ruby",
+          "vendor": "^Ruby",
+          "product": "^Ruby$"
+        },
+        {
+          "label": ".NET",
+          "vendor": "^Microsoft$",
+          "product": "\\.NET"
+        },
+        {
+          "label": "OpenSSL",
+          "vendor": "^OpenSSL$",
+          "product": "^OpenSSL"
+        },
+        {
+          "label": "Apache httpd",
+          "vendor": "^Apache$",
+          "product": "^HTTP Server$"
+        },
+        {
+          "label": "Apache Tomcat",
+          "vendor": "^Apache$",
+          "product": "^Tomcat$"
+        },
+        {
+          "label": "nginx",
+          "vendor": "^(F5|NGINX|nginx)$",
+          "product": "(?i)^nginx"
+        },
+        {
+          "label": "curl",
+          "vendor": "^(curl|Haxx)",
+          "product": "(?i)curl"
+        },
+        {
+          "label": "Git",
+          "vendor": "^Git$",
+          "product": "^Git$"
+        },
+        {
+          "label": "Docker",
+          "vendor": "^(Docker|Moby)$",
+          "product": "."
+        },
+        {
+          "label": "Kubernetes",
+          "vendor": "^Kubernetes$",
+          "product": "."
+        },
+        {
+          "label": "OpenSSH",
+          "vendor": "^OpenBSD$",
+          "product": "^OpenSSH$"
+        }
+      ]
+    },
+    {
+      "id": "nvd-platform",
+      "name": "NVD（主要言語・基盤の critical）",
+      "area": "platform",
+      "kind": "nvd",
+      "min_cvss": 9.0,
+      "products": [
+        {
+          "label": "PHP",
+          "cna": [
+            "security@php.net"
+          ]
+        },
+        {
+          "label": "Python",
+          "cna": [
+            "cna@python.org"
+          ],
+          "exclude": "\\bpip\\b"
+        },
+        {
+          "label": "Java / JDK",
+          "cna": [
+            "secalert_us@oracle.com"
+          ],
+          "include": "\\bJava SE\\b"
+        },
+        {
+          "label": "Go",
+          "cna": [
+            "security@golang.org"
+          ],
+          "exclude": "golang\\.org/x/"
+        },
+        {
+          "label": "Ruby",
+          "cna": [
+            "cve@mitre.org",
+            "support@hackerone.com"
+          ],
+          "include": "\\bRuby\\b",
+          "exclude": "(?i)\\bRails\\b"
+        },
+        {
+          "label": ".NET",
+          "cna": [
+            "secure@microsoft.com"
+          ],
+          "include": "\\.NET\\b|\\bMsQuic\\b"
+        },
+        {
+          "label": "OpenSSL",
+          "cna": [
+            "openssl-security@openssl.org"
+          ]
+        },
+        {
+          "label": "Apache httpd",
+          "cna": [
+            "security@apache.org"
+          ],
+          "include": "Apache HTTP Server"
+        },
+        {
+          "label": "Apache Tomcat",
+          "cna": [
+            "security@apache.org"
+          ],
+          "include": "Apache Tomcat"
+        },
+        {
+          "label": "nginx",
+          "cna": [
+            "f5sirt@f5.com"
+          ],
+          "include": "NGINX (Open Source|Plus)",
+          "exclude": "Ingress Controller|Instance Manager|Gateway Fabric|App Protect|Agent"
+        },
+        {
+          "label": "curl",
+          "cna": [
+            "2499f714-1537-4658-8207-48ae4bb9eae9"
+          ]
+        },
+        {
+          "label": "Git",
+          "cna": [
+            "security-advisories@github.com"
+          ],
+          "include": "^Git is a"
+        },
+        {
+          "label": "Docker",
+          "cna": [
+            "security@docker.com"
+          ]
+        },
+        {
+          "label": "Docker",
+          "cna": [
+            "security-advisories@github.com"
+          ],
+          "include": "^(Moby|runc|containerd) is"
+        },
+        {
+          "label": "Kubernetes",
+          "cna": [
+            "jordan@liggitt.net",
+            "security@kubernetes.io"
+          ]
+        },
+        {
+          "label": "OpenSSH",
+          "cna": [
+            "cve@mitre.org",
+            "secalert@redhat.com",
+            "secure@microsoft.com"
+          ],
+          "include": "\\bOpenSSH\\b"
+        }
+      ]
     }
   ]
 }

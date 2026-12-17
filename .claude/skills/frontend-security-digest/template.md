@@ -2,7 +2,7 @@
 title: "{{25 字前後。いちばん大事な対応を読者の言葉で。日付・接頭辞は入れない}}"
 date: {{書いた時刻。TZ=Asia/Tokyo date +%FT%T%:z の出力}}
 draft: false
-tags: ["frontend-security", {{登場した製品のタグ。nodejs / npm / react / nextjs / vite / typescript / browser から}}]
+tags: ["frontend-security", {{登場した製品のタグ。nodejs / npm / react / nextjs / vite / typescript / browser / platform から}}]
 categories: ["security-news"]
 hiddenInHomeList: true
 ShowToc: true
@@ -37,6 +37,12 @@ alertLevel: "{{high / medium / low / none}}"
 更新なし
 
 ### Vite / TypeScript
+
+更新なし
+
+### 全体にかかわるもの
+
+<!-- 主要言語・基盤の本体（CVSS 9.0 以上か CISA KEV 入り）と、CISA KEV に載った Linux kernel。同じ製品の同じ日の CVE は 1 項目にまとめ、CVE 番号を並べる -->
 
 更新なし
 
