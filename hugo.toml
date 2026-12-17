@@ -52,6 +52,11 @@ capitalizeListTitles = false
     weight = 5
 
   [[menu.main]]
+    name = "セキュリティ日報"
+    url  = "/tags/frontend-security/"
+    weight = 6
+
+  [[menu.main]]
     name = "カテゴリ"
     url  = "/categories/"
     weight = 10

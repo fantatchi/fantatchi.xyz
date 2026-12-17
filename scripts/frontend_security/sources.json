@@ -1,0 +1,66 @@
+{
+  "sources": [
+    {
+      "id": "ghsa",
+      "name": "GitHub Advisory Database（npm）",
+      "area": "packages",
+      "kind": "ghsa",
+      "packages": [
+        "next",
+        "react",
+        "react-dom",
+        "react-server-dom-webpack",
+        "react-server-dom-parcel",
+        "react-server-dom-turbopack",
+        "vite",
+        "typescript",
+        "npm"
+      ]
+    },
+    {
+      "id": "nodejs-vulnerability",
+      "name": "Node.js（脆弱性告知）",
+      "area": "nodejs",
+      "kind": "rss",
+      "url": "https://nodejs.org/en/feed/vulnerability.xml"
+    },
+    {
+      "id": "nextjs-blog",
+      "name": "Next.js ブログ",
+      "area": "react",
+      "kind": "rss",
+      "url": "https://nextjs.org/feed.xml",
+      "title_patterns": ["(?i)security|vulnerab|CVE-"]
+    },
+    {
+      "id": "react-blog",
+      "name": "React ブログ",
+      "area": "react",
+      "kind": "rss",
+      "url": "https://react.dev/rss.xml",
+      "title_patterns": ["(?i)security|vulnerab|CVE-"]
+    },
+    {
+      "id": "chrome-releases",
+      "name": "Chrome Releases",
+      "area": "browser",
+      "kind": "atom",
+      "url": "https://chromereleases.googleblog.com/feeds/posts/default",
+      "title_patterns": ["^Stable Channel Update for Desktop"]
+    },
+    {
+      "id": "firefox",
+      "name": "Firefox（Mozilla Foundation Security Advisories）",
+      "area": "browser",
+      "kind": "web",
+      "url": "https://www.mozilla.org/en-US/security/advisories/"
+    },
+    {
+      "id": "safari",
+      "name": "Safari（Apple security releases）",
+      "area": "browser",
+      "kind": "web",
+      "url": "https://support.apple.com/en-us/100100"
+    }
+  ]
+}
