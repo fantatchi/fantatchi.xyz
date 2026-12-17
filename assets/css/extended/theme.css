@@ -101,3 +101,62 @@
   color: var(--accent);
   border-color: var(--accent);
 }
+
+/* トップの「今日の日報」カード: 罫線と既存の配色変数だけで組む */
+.daily-digests {
+  margin: calc(var(--gap) * 1.5) 0 var(--gap);
+}
+.daily-digests-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--secondary);
+  margin-bottom: 12px;
+}
+.daily-digests-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+.daily-digest-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+.daily-digest-link {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.daily-digest-kind {
+  font-size: 13px;
+  color: var(--accent);
+}
+.daily-digest-heading {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--primary);
+  overflow-wrap: anywhere;
+}
+.daily-digest-link:hover .daily-digest-heading { color: var(--accent); }
+.daily-digest-summary {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--secondary);
+  overflow-wrap: anywhere;
+}
+.daily-digest-date {
+  font-size: 13px;
+  color: var(--secondary);
+}
+.daily-digest-archive {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--secondary);
+  align-self: flex-start;
+}
+.daily-digest-archive:hover { color: var(--accent); }
