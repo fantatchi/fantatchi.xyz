@@ -10,7 +10,8 @@
 - 本文先頭の警戒度の行が alertLevel と一致する
 - 「## 今日の要点」「## 分野別」「## 対応チェックリスト」「## 出典」がこの順にある
 - すべての見出しの直後が空行
-- 「## 分野別」の各「### 」節に、出典 URL（https://）か「更新なし」がある
+- 「## 分野別」に 5 分野（Node.js / npm、React / Next.js、ブラウザ、Vite / TypeScript、全体にかかわるもの）がこの順にあり、
+  各「### 」節に出典 URL（https://）か「更新なし」がある
 - 「## 出典」に https:// の行が 1 つ以上ある（alertLevel が none の日も、確認した情報源を並べる）
 - テンプレートの埋め残し（{{ / <!-- / TODO / TBD）が無い
 """
@@ -20,6 +21,8 @@ from pathlib import Path
 
 LEVELS = {"high": "高", "medium": "中", "low": "低", "none": "特記なし"}
 REQUIRED_H2 = ["## 今日の要点", "## 分野別", "## 対応チェックリスト", "## 出典"]
+# 2026-12-19 号から「全体にかかわるもの」を足した（それより前の号はこの検査に通らない。過去号は書き換えない）
+AREAS = ["### Node.js / npm", "### React / Next.js", "### ブラウザ", "### Vite / TypeScript", "### 全体にかかわるもの"]
 
 
 def split_frontmatter(text):
@@ -79,8 +82,8 @@ def check(path):
     for h2, sec2 in sections(body, 2):
         if h2 == "## 分野別":
             subs = sections(sec2, 3)
-            if not subs:
-                errors.append("「## 分野別」に「### 」の分野が無い")
+            if [h for h, _ in subs] != AREAS:
+                errors.append(f"「## 分野別」の分野が {' / '.join(h[4:] for h in AREAS)} の順の 5 つになっていない")
             for head, sec in subs:
                 if "https://" not in sec and "更新なし" not in sec:
                     errors.append(f"{head}: 出典 URL も「更新なし」も無い")

@@ -7,7 +7,7 @@
   python3 scripts/frontend_security/collect.py --update-seen collected.json [--web firefox=2026-12-16 ...]
       # 記事にした分を data/frontend-security/seen.json へ記録する
 
-機械で取れる源（ghsa / rss / atom）は項目まで取る。web 源（Firefox・Safari）はページの構造が
+機械で取れる源（ghsa / rss / atom / kev / nvd）は項目まで取る。web 源（Firefox・Safari）はページの構造が
 変わりやすいので取得はエージェント（WebFetch）に任せ、URL と基準日（この日付より後が新規）だけを渡す。
 基準は日付でなく日時（ISO 8601）で持つ。同じ日の 6:00 より後に出た告知を翌日に取りこぼさないため。
 seen.json は --update-seen を呼ぶまで変えない（途中で失敗しても取りこぼさないため）。
@@ -18,6 +18,7 @@ import datetime as dt
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -126,7 +127,111 @@ def collect_atom(src, since):
     return items, latest
 
 
-COLLECTORS = {"ghsa": collect_ghsa, "rss": collect_rss, "atom": collect_atom}
+def collect_kev(src, since, seen):
+    """CISA KEV（悪用が確認された脆弱性の一覧）のうち、全体にかかわる製品（言語・基盤・Linux kernel）の追加分。
+    dateAdded は日付しか無い（米国の日付）ので、基準日と同じ日も見直し、記録済みの CVE 番号（seen の ids）で重複を除く。"""
+    data = json.loads(http_get(src["url"]))
+    since_date = since.astimezone(JST).date()
+    seen_ids = set(seen.get("ids") or [])
+    rules = [(r["label"], re.compile(r["vendor"]), re.compile(r["product"])) for r in src["products"]]
+    items, latest = [], None
+    for v in data["vulnerabilities"]:
+        added = dt.date.fromisoformat(v["dateAdded"])
+        if added < since_date:
+            continue
+        label = next((l for l, vr, pr in rules if vr.search(v["vendorProject"]) and pr.search(v["product"])), None)
+        latest = max(latest or added, added)
+        if not label or v["cveID"] in seen_ids:
+            continue
+        items.append({
+            "date_added": v["dateAdded"], "label": label, "cve_id": v["cveID"],
+            "vendor_product": f'{v["vendorProject"]} {v["product"]}',
+            "name": v["vulnerabilityName"], "description": v["shortDescription"],
+            "required_action": v["requiredAction"], "due_date": v["dueDate"],
+            "ransomware": v.get("knownRansomwareCampaignUse"), "notes": v.get("notes"),
+            "url": f'https://nvd.nist.gov/vuln/detail/{v["cveID"]}',
+        })
+    # 記録用: いちばん新しい追加日と、その日に追加された対象外も含む全 CVE 番号（翌日の重複除け）
+    latest_ids = sorted(v["cveID"] for v in data["vulnerabilities"]
+                        if latest and v["dateAdded"] == latest.isoformat())
+    latest_dt = dt.datetime.combine(latest, dt.time(), JST) if latest else None
+    return items, latest_dt, {"catalog_version": data.get("catalogVersion"), "seen_ids": latest_ids}
+
+
+def max_cvss(cve):
+    """CNA・NVD・CISA ADP のどれかが付けた CVSS（v3.x / v4.0）のうち最大のもの。公開直後は CNA の値しか無いことが多い。"""
+    best = None
+    for key, metrics in (cve.get("metrics") or {}).items():
+        if not key.startswith(("cvssMetricV3", "cvssMetricV4")):
+            continue
+        for m in metrics:
+            d = m.get("cvssData") or {}
+            if d.get("baseScore") is not None and (best is None or d["baseScore"] > best["score"]):
+                best = {"score": d["baseScore"], "severity": d.get("baseSeverity"),
+                        "version": d.get("version"), "source": m.get("source")}
+    return best
+
+
+def nvd_get(params):
+    url = "https://services.nvd.nist.gov/rest/json/cves/2.0?" + urllib.parse.urlencode(params)
+    for attempt in range(3):
+        try:
+            return json.loads(http_get(url))
+        except urllib.error.HTTPError as e:
+            # API キーなしは 30 秒に 5 回まで。混雑時は 403 / 503 が返るので間を空けてやり直す
+            if e.code not in (403, 429, 503) or attempt == 2:
+                raise
+            time.sleep(15)
+
+
+def collect_nvd(src, since, seen):
+    """NVD に前回以降に公開された CVE のうち、主要言語・基盤の本体で CVSS が min_cvss 以上のもの。
+    製品は「CVE を発行した組織（CNA。NVD の sourceIdentifier）× 説明文の製品名」で判定する。
+    CNA が製品の開発元（php.net・openssl.org・apache.org など）なので、説明文の正規表現だけで拾うより誤検出が少なく、
+    NVD の CPE 付与（数日〜数週間遅れる）を待たずに公開当日に拾える。"""
+    rules = [{**r, "cna": set(r["cna"]) if r.get("cna") else None,
+              "include": re.compile(r["include"]) if r.get("include") else None,
+              "exclude": re.compile(r["exclude"]) if r.get("exclude") else None} for r in src["products"]]
+    now = dt.datetime.now(dt.timezone.utc)
+    start = max(since.astimezone(dt.timezone.utc), now - dt.timedelta(days=119))  # NVD の期間指定は 120 日まで
+    fmt = "%Y-%m-%dT%H:%M:%S.000Z"
+    items, latest, idx, total = [], None, 0, None
+    while total is None or idx < total:
+        if idx:
+            time.sleep(7)
+        page = nvd_get({"pubStartDate": start.strftime(fmt), "pubEndDate": now.strftime(fmt),
+                        "resultsPerPage": 2000, "startIndex": idx})
+        total = page["totalResults"]
+        idx += page["resultsPerPage"] or 2000
+        for v in page["vulnerabilities"]:
+            c = v["cve"]
+            pub = dt.datetime.fromisoformat(c["published"]).replace(tzinfo=dt.timezone.utc)
+            latest = max(latest or pub, pub)
+            if pub <= since or c.get("vulnStatus") == "Rejected":
+                continue
+            desc = next((d["value"] for d in c["descriptions"] if d["lang"] == "en"), "")
+            label = next((r["label"] for r in rules
+                          if (r["cna"] is None or c["sourceIdentifier"] in r["cna"])
+                          and (r["include"] is None or r["include"].search(desc))
+                          and not (r["exclude"] and r["exclude"].search(desc))), None)
+            if not label:
+                continue
+            score = max_cvss(c)
+            if not score or score["score"] < src["min_cvss"]:
+                continue
+            items.append({
+                "published": iso(pub), "label": label, "cve_id": c["id"], "cna": c["sourceIdentifier"],
+                "cvss": score, "description": strip_html(desc, 1200),
+                "references": [r["url"] for r in c.get("references") or []][:8],
+                "url": f'https://nvd.nist.gov/vuln/detail/{c["id"]}',
+            })
+    return items, latest, {}
+
+
+COLLECTORS = {"ghsa": collect_ghsa, "rss": collect_rss, "atom": collect_atom,
+              "kev": collect_kev, "nvd": collect_nvd}
+# 前回の記録（seen）も使う源。戻り値の 3 つ目は entry に足す付加情報
+WITH_SEEN = {"kev", "nvd"}
 
 
 def load_json(path, default):
@@ -150,7 +255,11 @@ def collect(since_override=None):
             since = since_override or (parse_iso(seen["last_seen"]) if seen.get("last_seen") else default_since)
             entry["newer_than"] = iso(since)
             try:
-                items, latest = COLLECTORS[src["kind"]](src, since)
+                if src["kind"] in WITH_SEEN:
+                    items, latest, extra = COLLECTORS[src["kind"]](src, since, seen)
+                    entry.update(extra)
+                else:
+                    items, latest = COLLECTORS[src["kind"]](src, since)
                 entry.update(status="new" if items else "none", items=items,
                              latest_seen=iso(latest) if latest else None)
             except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError, ET.ParseError) as e:
@@ -168,8 +277,14 @@ def update_seen(collected_path, web_dates):
         if entry.get("status") in ("new", "none") and entry.get("latest_seen"):
             cur = seen_all.get(entry["id"], {}).get("last_seen")
             # 記録は進める方向にだけ動かす（--since でさかのぼって集めた回に戻さないため）
+            rec = seen_all.setdefault(entry["id"], {})
             if not cur or parse_iso(entry["latest_seen"]) > parse_iso(cur):
-                seen_all.setdefault(entry["id"], {})["last_seen"] = entry["latest_seen"]
+                rec["last_seen"] = entry["latest_seen"]
+                if "seen_ids" in entry:
+                    rec["ids"] = entry["seen_ids"]
+            elif "seen_ids" in entry and parse_iso(entry["latest_seen"]) == parse_iso(cur):
+                # KEV: 同じ追加日にあとから足された分を記録に加える
+                rec["ids"] = sorted(set(rec.get("ids") or []) | set(entry["seen_ids"]))
     for kv in web_dates:
         sid, _, date = kv.partition("=")
         dt.date.fromisoformat(date)  # 形式チェック

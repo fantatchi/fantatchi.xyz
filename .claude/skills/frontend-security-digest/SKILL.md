@@ -1,6 +1,6 @@
 ---
 name: frontend-security-digest
-description: Node.js・npm・React・Next.js・ブラウザ（Chrome / Firefox / Safari）・Vite・TypeScript の公式なセキュリティ告知（GitHub Advisory Database・各公式ブログ・ブラウザのセキュリティリリース）から前回以降の更新を集め、警戒度つきのフロントエンドセキュリティ日報を fantatchi.xyz に書いて公開用 PR を作る。Muse の定期実行から無人で呼ばれる。「セキュリティ日報を作って」「今日のフロントエンドの脆弱性情報をまとめて」で使う。
+description: Node.js・npm・React・Next.js・ブラウザ（Chrome / Firefox / Safari）・Vite・TypeScript の公式なセキュリティ告知（GitHub Advisory Database・各公式ブログ・ブラウザのセキュリティリリース）と、主要言語・基盤（PHP・Python・Java・Go・Ruby・.NET・OpenSSL・Apache httpd / Tomcat・nginx・curl・Git・Docker・Kubernetes・OpenSSH）の CVSS 9.0 以上の脆弱性・CISA KEV（悪用が確認された脆弱性の一覧）に載った Linux kernel から前回以降の更新を集め、警戒度つきのフロントエンドセキュリティ日報を fantatchi.xyz に書いて公開用 PR を作る。Muse の定期実行から無人で呼ばれる。「セキュリティ日報を作って」「今日のフロントエンドの脆弱性情報をまとめて」で使う。
 ---
 
 # フロントエンドセキュリティ日報
@@ -11,7 +11,10 @@ description: Node.js・npm・React・Next.js・ブラウザ（Chrome / Firefox /
 ## 対象範囲
 
 - **対象**: Node.js、npm（CLI）、React（react / react-dom / react-server-dom-*）、Next.js、ブラウザ（Chrome / Firefox / Safari）、Vite、TypeScript
-- **対象外**: npm のサプライチェーン攻撃全般（malware 告知・乗っ取られたパッケージの一覧など）、Cloudflare、Deno、Bun、Electron。対象の製品が直接の当事者でない限り載せない
+- **対象（全体にかかわるもの）**: 主要言語・基盤の**本体**のうち、深刻度 critical・CVSS 9.0 以上のもの、または CISA KEV に載ったもの。PHP、Python（CPython）、Java（Java SE / JDK / OpenJDK）、Go（標準ライブラリ・ツールチェーン）、Ruby、.NET（.NET / .NET Framework / ASP.NET Core）、OpenSSL、Apache httpd、Apache Tomcat、nginx、curl、Git、Docker（Docker 製品・Moby・runc・containerd）、Kubernetes、OpenSSH
+  - **Linux kernel は CISA KEV に載ったものだけ**（critical は月に数十件あり、多すぎるため）
+- **対象外**: npm のサプライチェーン攻撃全般（malware 告知・乗っ取られたパッケージの一覧など）、Cloudflare、Deno、Bun、Electron。言語のパッケージ（composer / pip / maven / go modules（`golang.org/x/*` を含む）/ rubygems / nuget の個別パッケージ。pip 自体も含む）、主要フレームワーク（Struts・Django・Spring・Rails など）。対象の製品が直接の当事者でない限り載せない
+- 範囲を変えたのは 2026-12-18 号の後（運営者の決定）。それより前の号は書き換えない
 
 ## 守ること（最優先）
 
@@ -46,10 +49,13 @@ python3 scripts/frontend_security/collect.py > $W/collected.json
   - `ghsa`（GitHub Advisory Database。人が確認済みの npm 告知だけ）: `affected` に影響する版と修正版、`severity`・`cvss_score`・`cve_id`・`url`
   - `nodejs-vulnerability` / `nextjs-blog` / `react-blog`: 告知記事の題名と URL。**本文は WebFetch で読み**、影響する版・修正版・CVE 番号を原文から控える
   - `chrome-releases`: 安定版（Desktop）の更新。`content` に版番号とセキュリティ修正の一覧がある。足りなければ `url` を WebFetch で読む
+  - `kev`（CISA KEV のうち全体にかかわる製品と Linux kernel の追加分）: `label`・`cve_id`・`name`・`description`・`required_action`・`date_added`。古い CVE が今になって追加されることもある（追加日が新しければ載せる）。影響する版・修正版は KEV に無いので、`notes` の参照先か製品の公式告知を WebFetch で読んで原文から控える
+  - `nvd-platform`（NVD に公開された主要言語・基盤の CVSS 9.0 以上）: `label`・`cve_id`・`cvss`（点数・版・付けた組織）・`description`・`references`。`description` は CVE を発行した開発元（CNA）が書いたもので、影響する版が書かれていることが多い。修正版・告知の題名は `references` の公式告知（php.net・openssl.org・tomcat.apache.org・nginx.org など）を WebFetch で読んで原文から控える。**同じ製品の同じ日の CVE は 1 つの告知としてまとめる**（Tomcat は 1 回に 10 件以上出ることがある）
+    - 製品は「CNA × 説明文の製品名」で機械的に絞っている。説明文を読んで本体の脆弱性でない（製品に同梱された別ソフト・パッケージ・フレームワークの話）と分かったものは載せない
 - `status: fetch_with_agent` の源（Firefox・Safari）は WebFetch で `url` を読み、**`newer_than` より後の日付**の告知だけを拾う。Safari は Apple のセキュリティリリース一覧のうち Safari を含む行だけ。各項目の日付・題名・原文 1〜2 文・URL を控える
 - `status: error` の源は「取得できなかった情報源」に入れる
 - 同じ脆弱性がブログと GHSA の両方に出たら 1 項目にまとめ、出典を両方書く
-- 載せる候補に CVE 番号があれば、CISA の KEV（悪用が確認された脆弱性の一覧）に載っているか確かめる。載っていれば `dateAdded` を控え、出典に https://www.cisa.gov/known-exploited-vulnerabilities-catalog を足す（警戒度「高」の根拠になる）:
+- 載せる候補に CVE 番号があれば（`kev` の項目を除く）、CISA の KEV（悪用が確認された脆弱性の一覧）に載っているか確かめる。載っていれば `dateAdded` を控え、出典に https://www.cisa.gov/known-exploited-vulnerabilities-catalog を足す（警戒度「高」の根拠になる）:
 
   ```bash
   curl -s https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json > $W/kev.json
@@ -60,12 +66,16 @@ python3 scripts/frontend_security/collect.py > $W/collected.json
 
 対象範囲（上記）に入る告知だけを残す。対象外の製品・malware 告知・ベータ版だけに影響するもの（原文に beta only などとあるもの）は載せない。迷ったら載せない。
 
+全体にかかわるもの（`kev` / `nvd-platform`）は、CVSS 9.0 以上か KEV 入りのものだけを載せる（CVSS 7.x などは対象外。公式ブログ等で別に見かけても載せない）。Linux kernel は KEV 入りのものだけ。
+
 その日の警戒度（`alertLevel`）は、載せる項目のうちいちばん重いもので決める:
 
 | alertLevel | 表示 | 基準 |
 |---|---|---|
 | `high` | 高 | 対象範囲で悪用が確認されている（原文に exploited in the wild などとある、または CISA KEV に載っている）、または深刻度 critical・CVSS 9.0 以上で修正版がある |
 | `medium` | 中 | 深刻度 high・CVSS 7.0 以上、またはブラウザの安定版のセキュリティ更新 |
+
+全体にかかわるものは、載せた時点で CVSS 9.0 以上か KEV 入りなので、修正版があれば `high` になる。修正版が無く回避策だけのものは、KEV 入りなら `high`、そうでなければ `medium` にする。
 | `low` | 低 | それ以外の修正・注意喚起 |
 | `none` | 特記なし | 対象範囲で新しい告知が無い |
 
@@ -77,7 +87,8 @@ python3 scripts/frontend_security/collect.py > $W/collected.json
 
 - タイトル: **25 字前後**。いちばん大事な対応を読者の言葉で（例: 「Vite 開発サーバーに重大な脆弱性、8.3.7 へ」）。日付や「日報」などの接頭辞は入れない（一覧に日付が出るため）。特記なしの日は「フロントエンドの新しい脆弱性告知はなし」のような 1 文
 - `date` は書く直前に `TZ=Asia/Tokyo date +%FT%T%:z` を実行した出力をそのまま使う（切り上げない）。数分でも未来の時刻にすると Hugo が記事を出力しない。`$D` が翌日の日付でも `date` は実時刻にする
-- 構成は **今日の要点 → 分野別 → 対応チェックリスト → 出典** の順。分野は「Node.js / npm」「React / Next.js」「ブラウザ」「Vite / TypeScript」の 4 つを毎回並べ、項目の無い分野は「更新なし」の 1 行
+- 構成は **今日の要点 → 分野別 → 対応チェックリスト → 出典** の順。分野は「Node.js / npm」「React / Next.js」「ブラウザ」「Vite / TypeScript」「全体にかかわるもの」の 5 つを毎回この順で並べ、項目の無い分野は「更新なし」の 1 行。「全体にかかわるもの」の項目は製品名を太字の先頭に置く（例: **PHP: ...**）。KEV 入りのものは「CISA KEV 追加日 YYYY-MM-DD」を添える
+- タグは登場した製品から付ける。全体にかかわるものが 1 件でもあれば `platform` を付ける
 - 対応チェックリストは読者がそのまま実行できる操作（どのパッケージを何版以上へ、確認コマンド）。原文に書かれた修正版・回避策だけを使う
 - 英語の原文を引用するときは直後に和訳を付ける
 - テンプレートの `{{ }}` と `<!-- -->` は残さない
