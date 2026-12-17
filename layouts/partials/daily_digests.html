@@ -1,0 +1,36 @@
+{{- /* トップの「今日の日報」: AI 日報とセキュリティ日報の最新号をカードで出す。日報は hiddenInHomeList で記事一覧には出ない */ -}}
+{{- $kinds := slice
+  (dict "tag" "ai-digest" "label" "AI 日報" "archive" "/tags/ai-digest/")
+  (dict "tag" "frontend-security" "label" "セキュリティ日報" "archive" "/tags/frontend-security/")
+-}}
+<section class="daily-digests" aria-labelledby="daily-digests-title">
+  <h2 id="daily-digests-title" class="daily-digests-title">今日の日報</h2>
+  <div class="daily-digests-grid">
+    {{- range $kinds }}
+    {{- $kind := . }}
+    {{- $latest := index (where site.RegularPages "Params.tags" "intersect" (slice $kind.tag)).ByDate.Reverse 0 }}
+    <div class="daily-digest-card">
+      {{- with $latest }}
+      {{- /* 号の日付はディレクトリ名の先頭（YYYY-MM-DD）。読めなければ記事の date */ -}}
+      {{- $issue := .Date }}
+      {{- with .File }}
+      {{- $head := substr .ContentBaseName 0 10 }}
+      {{- if findRE `^\d{4}-\d{2}-\d{2}$` $head }}{{ $issue = time.AsTime $head }}{{ end }}
+      {{- end }}
+      <a class="daily-digest-link" href="{{ .Permalink }}">
+        <span class="daily-digest-kind">{{ $kind.label }}</span>
+        <span class="daily-digest-heading">{{ .Title }}</span>
+        {{- /* 日報は description を持たないので本文の抜粋を使う。先頭の見出し語は除き、空白を詰める */ -}}
+        {{- $summary := .Description | default (.Summary | plainify | htmlUnescape | replaceRE `今日の ?(3 ?行|要点)` "" | replaceRE `\s+` " " | strings.TrimSpace) }}
+        <span class="daily-digest-summary">{{ $summary | truncate 90 }}</span>
+        <time class="daily-digest-date" datetime="{{ $issue.Format "2006-01-02" }}">{{ $issue | time.Format (site.Params.DateFormat | default "2006-01-02") }}</time>
+      </a>
+      {{- else }}
+      <span class="daily-digest-kind">{{ $kind.label }}</span>
+      <span class="daily-digest-summary">まだ号がありません</span>
+      {{- end }}
+      <a class="daily-digest-archive" href="{{ $kind.archive | relURL }}">過去の号 →</a>
+    </div>
+    {{- end }}
+  </div>
+</section>
