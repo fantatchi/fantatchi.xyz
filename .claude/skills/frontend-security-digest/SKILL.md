@@ -49,6 +49,12 @@ python3 scripts/frontend_security/collect.py > $W/collected.json
 - `status: fetch_with_agent` の源（Firefox・Safari）は WebFetch で `url` を読み、**`newer_than` より後の日付**の告知だけを拾う。Safari は Apple のセキュリティリリース一覧のうち Safari を含む行だけ。各項目の日付・題名・原文 1〜2 文・URL を控える
 - `status: error` の源は「取得できなかった情報源」に入れる
 - 同じ脆弱性がブログと GHSA の両方に出たら 1 項目にまとめ、出典を両方書く
+- 載せる候補に CVE 番号があれば、CISA の KEV（悪用が確認された脆弱性の一覧）に載っているか確かめる。載っていれば `dateAdded` を控え、出典に https://www.cisa.gov/known-exploited-vulnerabilities-catalog を足す（警戒度「高」の根拠になる）:
+
+  ```bash
+  curl -s https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json > $W/kev.json
+  python3 -c "import json,sys; d=json.load(open('$W/kev.json')); ids=set(sys.argv[1:]); [print(v['cveID'], v['dateAdded'], v['vulnerabilityName']) for v in d['vulnerabilities'] if v['cveID'] in ids]" CVE-XXXX-YYYY ...
+  ```
 
 ### 3. 選別と警戒度
 
@@ -58,7 +64,7 @@ python3 scripts/frontend_security/collect.py > $W/collected.json
 
 | alertLevel | 表示 | 基準 |
 |---|---|---|
-| `high` | 高 | 対象範囲で悪用が確認されている（原文に exploited in the wild などとある）、または深刻度 critical・CVSS 9.0 以上で修正版がある |
+| `high` | 高 | 対象範囲で悪用が確認されている（原文に exploited in the wild などとある、または CISA KEV に載っている）、または深刻度 critical・CVSS 9.0 以上で修正版がある |
 | `medium` | 中 | 深刻度 high・CVSS 7.0 以上、またはブラウザの安定版のセキュリティ更新 |
 | `low` | 低 | それ以外の修正・注意喚起 |
 | `none` | 特記なし | 対象範囲で新しい告知が無い |
@@ -70,7 +76,7 @@ python3 scripts/frontend_security/collect.py > $W/collected.json
 `.claude/skills/frontend-security-digest/template.md` の型で `content/posts/$D-frontend-security/index.md` を書く。
 
 - タイトル: **25 字前後**。いちばん大事な対応を読者の言葉で（例: 「Vite 開発サーバーに重大な脆弱性、8.3.7 へ」）。日付や「日報」などの接頭辞は入れない（一覧に日付が出るため）。特記なしの日は「フロントエンドの新しい脆弱性告知はなし」のような 1 文
-- `date` は書いた時刻（`TZ=Asia/Tokyo date +%FT%T%:z`）。未来の時刻にすると Hugo が記事を出力しない
+- `date` は書く直前に `TZ=Asia/Tokyo date +%FT%T%:z` を実行した出力をそのまま使う（切り上げない）。数分でも未来の時刻にすると Hugo が記事を出力しない。`$D` が翌日の日付でも `date` は実時刻にする
 - 構成は **今日の要点 → 分野別 → 対応チェックリスト → 出典** の順。分野は「Node.js / npm」「React / Next.js」「ブラウザ」「Vite / TypeScript」の 4 つを毎回並べ、項目の無い分野は「更新なし」の 1 行
 - 対応チェックリストは読者がそのまま実行できる操作（どのパッケージを何版以上へ、確認コマンド）。原文に書かれた修正版・回避策だけを使う
 - 英語の原文を引用するときは直後に和訳を付ける
